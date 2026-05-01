@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Precios | Pictográfica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* =====================================================
+       PICTOGRÁFICA — Calculadora de Precios
+       Prefijo CSS: picto-price-
+    ===================================================== */
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #f0f0f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .picto-price-app {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f7f7f7;
+      min-height: 100vh;
+      width: 100%;
+      max-width: 680px;
+      color: #111;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+    }
+
+    /* ---- HEADER ---- */
+    .picto-price-header {
+      background: #fff;
+      border-bottom: 1px solid #e8e8e8;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+    }
+
+    .picto-price-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .picto-price-logo-mark {
+      width: 38px;
+      height: 38px;
+      background: #E91E63;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(233,30,99,0.35);
+    }
+
+    .picto-price-logo-text {
+      font-size: 17px;
+      font-weight: 900;
+      color: #111;
+      letter-spacing: -0.5px;
+    }
+
+    .picto-price-logo-text em {
+      color: #E91E63;
+      font-style: normal;
+    }
+
+    .picto-price-header-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    /* ---- PROGRESS BAR ---- */
+    .picto-price-progress {
+      background: #fff;
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .picto-price-steps {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+
+    .picto-price-step-wrap {
+      display: flex;
+      align-items: center;
+      flex: 1;
+    }
+
+    .picto-price-step-wrap:last-child {
+      flex: none;
+    }
+
+    .picto-price-step-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid #e0e0e0;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #bbb;
+      flex-shrink: 0;
+      transition: all 0.3s;
+    }
+
+    .picto-price-step-dot.active {
+      border-color: #E91E63;
+      background: #E91E63;
+      color: #fff;
+      box-shadow: 0 0 0 4px rgba(233,30,99,0.15);
+    }
+
+    .picto-price-step-dot.done {
+      border-color: #E91E63;
+      background: #fce4ec;
+      color: #E91E63;
+    }
+
+    .picto-price-step-line {
+      flex: 1;
+      height: 2px;
+      background: #e0e0e0;
+      transition: background 0.4s;
+      margin: 0 4px;
+    }
+
+    .picto-price-step-line.done { background: #E91E63; }
+
+    .picto-price-step-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      padding: 0 2px;
+    }
+
+    .picto-price-step-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: #bbb;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      flex: 1;
+      text-align: center;
+      transition: color 0.3s;
+    }
+
+    .picto-price-step-label:first-child { text-align: left; }
+    .picto-price-step-label:last-child  { text-align: right; }
+    .picto-price-step-label.active { color: #E91E63; }
+    .picto-price-step-label.done   { color: #E91E63; opacity: 0.6; }
+
+    /* ---- MAIN ---- */
+    .picto-price-main {
+      padding: 22px 16px 60px;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* ---- STEP ANIMATION ---- */
+    .picto-price-step-content {
+      animation: pictoIn 0.28s cubic-bezier(.4,0,.2,1);
+    }
+
+    @keyframes pictoIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---- TITLE ---- */
+    .picto-price-title {
+      font-size: 26px;
+      font-weight: 900;
+      color: #111;
+      margin: 0 0 6px;
+      letter-spacing: -0.7px;
+      line-height: 1.15;
+    }
+
+    .picto-price-subtitle {
+      font-size: 14px;
+      color: #6b7280;
+      font-weight: 500;
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+
+    /* ---- CONTEXT BADGES ---- */
+    .picto-price-context {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .picto-price-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      background: #fce4ec;
+      color: #c2185b;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .picto-price-badge svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    /* ---- PRODUCT GRID ---- */
+    .picto-price-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 480px) {
+      .picto-price-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    }
+
+    @media (min-width: 600px) {
+      .picto-price-title { font-size: 30px; }
+    }
+
+    .picto-price-card {
+      background: #fff;
+      border: 2px solid #e8e8e8;
+      border-radius: 18px;
+      padding: 18px 12px 16px;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color .2s, box-shadow .2s, transform .15s;
+      position: relative;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+    }
+
+    .picto-price-card:hover {
+      border-color: #E91E63;
+      box-shadow: 0 6px 20px rgba(233,30,99,.13);
+      transform: translateY(-2px);
+    }
+
+    .picto-price-card:focus-visible {
+      box-shadow: 0 0 0 3px rgba(233,30,99,.35);
+    }
+
+    .picto-price-card.selected {
+      border-color: #E91E63;
+      background: #fef6f9;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(233,30,99,.18);
+    }
+
+    .picto-price-card-check {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 20px;
+      height: 20px;
+      background: #E91E63;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .picto-price-card.selected .picto-price-card-check { display: flex; }
+
+    .picto-price-card-check svg {
+      width: 11px;
+      height: 11px;
+      stroke: #fff;
+      stroke-width: 2.5;
+      fill: none;
+    }
+
+    .picto-price-card-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 70px;
+      margin-bottom: 10px;
+    }
+
+    .picto-price-card-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #111;
+      line-height: 1.3;
+      margin-bottom: 3px;
+    }
+
+    .picto-price-card-size {
+      font-size: 11px;
+      color: #9ca3af;
+      font-weight: 500;
+    }
+
+    /* ---- SIDES ---- */
+    .picto-price-sides { display: flex; flex-direction: column; gap: 12px; }
+
+    .picto-price-side-btn {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: #fff;
+      border: 2px solid #e8e8e8;
+      border-radius: 18px;
+      padding: 18px 20px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      transition: border-color .2s, box-shadow .2s;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+    }
+
+    .picto-price-side-btn:hover {
+      border-color: #E91E63;
+      box-shadow: 0 4px 16px rgba(233,30,99,.1);
+    }
+
+    .picto-price-side-btn:focus-visible {
+      box-shadow: 0 0 0 3px rgba(233,30,99,.3);
+    }
+
+    .picto-price-side-btn.selected {
+      border-color: #E91E63;
+      background: #fef6f9;
+    }
+
+    .picto-price-side-icon-box {
+      width: 50px;
+      height: 50px;
+      background: #f7f7f7;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background .2s;
+    }
+
+    .picto-price-side-btn.selected .picto-price-side-icon-box { background: #fce4ec; }
+
+    .picto-price-side-content { flex: 1; }
+
+    .picto-price-side-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #111;
+      margin-bottom: 2px;
+    }
+
+    .picto-price-side-desc {
+      font-size: 13px;
+      color: #6b7280;
+      font-weight: 500;
+    }
+
+    .picto-price-side-radio {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #ddd;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .2s;
+    }
+
+    .picto-price-side-btn.selected .picto-price-side-radio {
+      border-color: #E91E63;
+      background: #E91E63;
+    }
+
+    .picto-price-side-btn.selected .picto-price-side-radio::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    /* ---- QUANTITY GRID ---- */
+    .picto-price-quantities {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 400px) {
+      .picto-price-quantities { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .picto-price-qty-btn {
+      background: #fff;
+      border: 2px solid #e8e8e8;
+      border-radius: 16px;
+      padding: 16px 10px;
+      cursor: pointer;
+      text-align: center;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: border-color .2s, box-shadow .2s, transform .15s;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+    }
+
+    .picto-price-qty-btn:hover {
+      border-color: #E91E63;
+      box-shadow: 0 4px 14px rgba(233,30,99,.1);
+      transform: translateY(-1px);
+    }
+
+    .picto-price-qty-btn:focus-visible {
+      box-shadow: 0 0 0 3px rgba(233,30,99,.3);
+    }
+
+    .picto-price-qty-btn.selected {
+      border-color: #E91E63;
+      background: #fef6f9;
+      transform: translateY(-1px);
+    }
+
+    .picto-price-qty-num {
+      font-size: 20px;
+      font-weight: 900;
+      color: #111;
+      letter-spacing: -0.5px;
+    }
+
+    .picto-price-qty-btn.selected .picto-price-qty-num { color: #E91E63; }
+
+    .picto-price-qty-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #9ca3af;
+      text-transform: lowercase;
+    }
+
+    .picto-price-qty-btn.selected .picto-price-qty-label { color: #c2185b; }
+
+    /* ---- SUMMARY CARD ---- */
+    .picto-price-summary {
+      background: #fff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 2px 24px rgba(0,0,0,.07);
+      margin-bottom: 20px;
+    }
+
+    .picto-price-summary-header {
+      background: #111;
+      padding: 20px 22px;
+      color: #fff;
+    }
+
+    .picto-price-summary-header-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      opacity: .5;
+      margin-bottom: 4px;
+    }
+
+    .picto-price-summary-header-title {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+    }
+
+    .picto-price-summary-body { padding: 4px 0; }
+
+    .picto-price-summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 22px;
+      border-bottom: 1px solid #f5f5f5;
+    }
+
+    .picto-price-summary-row:last-child { border-bottom: none; }
+
+    .picto-price-summary-lbl {
+      font-size: 14px;
+      color: #6b7280;
+      font-weight: 500;
+    }
+
+    .picto-price-summary-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: #111;
+      text-align: right;
+    }
+
+    .picto-price-summary-footer {
+      border-top: 2px solid #fce4ec;
+      background: linear-gradient(135deg, #fef6f9 0%, #fff5f8 100%);
+      padding: 20px 22px;
+    }
+
+    .picto-price-price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .picto-price-price-left {}
+
+    .picto-price-price-label {
+      font-size: 12px;
+      color: #c2185b;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 2px;
+    }
+
+    .picto-price-price-big {
+      font-size: 36px;
+      font-weight: 900;
+      color: #E91E63;
+      letter-spacing: -1px;
+      line-height: 1;
+    }
+
+    .picto-price-price-breakdown {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+
+    .picto-price-price-pending {
+      font-size: 16px;
+      font-weight: 700;
+      color: #E91E63;
+      font-style: italic;
+    }
+
+    .picto-price-price-pending-sub {
+      font-size: 13px;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+
+    .picto-price-igic-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      background: #fff;
+      border: 1px solid #fce4ec;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #c2185b;
+    }
+
+    /* ---- ACTION BUTTONS ---- */
+    .picto-price-actions { display: flex; flex-direction: column; gap: 10px; }
+
+    .picto-price-action-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px 24px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      min-height: 54px;
+      transition: all .2s;
+      -webkit-tap-highlight-color: transparent;
+      width: 100%;
+      font-family: inherit;
+      letter-spacing: -0.2px;
+    }
+
+    .picto-price-action-btn svg {
+      width: 21px;
+      height: 21px;
+      flex-shrink: 0;
+    }
+
+    .picto-price-btn-whatsapp { background: #25D366; color: #fff; }
+    .picto-price-btn-whatsapp:hover { background: #1eb959; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(37,211,102,.3); }
+
+    .picto-price-btn-email { background: #111; color: #fff; }
+    .picto-price-btn-email:hover { background: #2c2c2c; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0,0,0,.2); }
+
+    .picto-price-btn-copy {
+      background: #fff;
+      color: #111;
+      border: 2px solid #e8e8e8;
+    }
+    .picto-price-btn-copy:hover { border-color: #E91E63; color: #E91E63; transform: translateY(-1px); }
+
+    .picto-price-btn-restart {
+      background: transparent;
+      color: #9ca3af;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .picto-price-btn-restart:hover { color: #E91E63; }
+
+    /* ---- NAV BUTTONS ---- */
+    .picto-price-nav {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .picto-price-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 2px solid #e8e8e8;
+      background: #fff;
+      color: #374151;
+      min-height: 42px;
+      transition: all .2s;
+      font-family: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .picto-price-nav-btn svg { width: 15px; height: 15px; }
+
+    .picto-price-nav-btn:hover { border-color: #111; color: #111; }
+
+    .picto-price-nav-btn.home:hover { border-color: #E91E63; color: #E91E63; }
+
+    /* ---- TOAST ---- */
+    .picto-price-toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #111;
+      color: #fff;
+      padding: 13px 22px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+      z-index: 9999;
+      white-space: nowrap;
+      box-shadow: 0 8px 30px rgba(0,0,0,.25);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .picto-price-toast.show { transform: translateX(-50%) translateY(0); }
+
+    .picto-price-toast svg {
+      width: 18px;
+      height: 18px;
+      stroke: #4ade80;
+      stroke-width: 2.5;
+      fill: none;
+    }
+
+    /* ---- FOOTER ---- */
+    .picto-price-footer {
+      text-align: center;
+      padding: 12px 20px 24px;
+      font-size: 12px;
+      color: #c0c0c0;
+      font-weight: 500;
+    }
+
+    .picto-price-footer strong { color: #E91E63; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+<div id="picto-price-root" class="picto-price-app">
+
+  <!-- HEADER -->
+  <header class="picto-price-header">
+    <div class="picto-price-logo">
+      <div class="picto-price-logo-mark">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" fill="white"/>
+          <rect x="12" y="3" width="7" height="7" rx="1.5" fill="white" opacity=".6"/>
+          <rect x="3" y="12" width="7" height="7" rx="1.5" fill="white" opacity=".6"/>
+          <rect x="12" y="12" width="7" height="7" rx="1.5" fill="white" opacity=".35"/>
+        </svg>
+      </div>
+      <span class="picto-price-logo-text">Picto<em>gráfica</em></span>
+    </div>
+    <span class="picto-price-header-tag">Calculadora de precios</span>
+  </header>
+
+  <!-- PROGRESS -->
+  <div class="picto-price-progress">
+    <div class="picto-price-steps" id="picto-steps"></div>
+    <div class="picto-price-step-labels" id="picto-step-labels"></div>
+  </div>
+
+  <!-- MAIN -->
+  <main class="picto-price-main">
+    <div id="picto-step-content" class="picto-price-step-content"></div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="picto-price-footer">
+    Precios sin IGIC · <strong>Pictográfica</strong> · info@pictografica.es · +34 610 973 073
+  </footer>
+
+  <!-- TOAST -->
+  <div class="picto-price-toast" id="picto-toast" role="status" aria-live="polite">
+    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+    Presupuesto copiado correctamente
+  </div>
+
+</div>
+
+<script>
+// ================================================================
+// PRECIOS PICTOGRÁFICA
+// Para actualizar precios, edita únicamente este objeto.
+// ================================================================
+const PRECIOS = {
+  tarjetas: {
+    nombre: "Tarjetas de visita",
+    tamanyo: "8,5 × 5,5 cm",
+    descripcion: "Pequeño formato para contacto profesional",
+    cantidades: {
+      250:  { unaCara: 30,  dosCaras: 36  },
+      500:  { unaCara: 42,  dosCaras: 52  },
+      1000: { unaCara: 58,  dosCaras: 72  },
+      2500: { unaCara: 76,  dosCaras: 110 },
+      5000: { unaCara: 135, dosCaras: 190 }
+    }
+  },
+  flyerA6: {
+    nombre: "Flyer A6",
+    tamanyo: "105 × 148 mm",
+    descripcion: "Flyer pequeño, económico y fácil de repartir",
+    cantidades: {
+      500:  { unaCara: 48,  dosCaras: 58  },
+      1000: { unaCara: 58,  dosCaras: 72  },
+      2500: { unaCara: 115, dosCaras: 155 },
+      5000: { unaCara: 200, dosCaras: 370 }
+    }
+  },
+  flyerDL: {
+    nombre: "Flyer DL",
+    tamanyo: "99 × 210 mm",
+    descripcion: "Formato alargado, ideal para cartas y menús",
+    cantidades: {
+      500:  { unaCara: 66,  dosCaras: 75  },
+      1000: { unaCara: 80,  dosCaras: 102 },
+      2500: { unaCara: 142, dosCaras: 165 },
+      5000: { unaCara: 220, dosCaras: 280 }
+    }
+  },
+  flyerA5: {
+    nombre: "Flyer A5",
+    tamanyo: "148 × 210 mm",
+    descripcion: "Formato mediano para publicidad y eventos",
+    cantidades: {
+      500:  { unaCara: 58,  dosCaras: 68  },
+      1000: { unaCara: 68,  dosCaras: 98  },
+      2500: { unaCara: 155, dosCaras: 205 },
+      5000: { unaCara: 270, dosCaras: 365 }
+    }
+  },
+  tripticoA4: {
+    nombre: "Flyer A4 / Tríptico",
+    tamanyo: "210 × 297 mm",
+    descripcion: "A4 completo o plegado en tres partes",
+    cantidades: {
+      500:  { unaCara: 120, dosCaras: 155 },
+      1000: { unaCara: 138, dosCaras: 190 },
+      2500: { unaCara: 240, dosCaras: 320 },
+      5000: { unaCara: 440, dosCaras: 595 }
+    }
+  }
+};
+
+const IGIC_RATE = 0.07;
+const WHATSAPP_NUM = '34610973073';
+const EMAIL_DEST   = 'info@pictografica.es';
+
+// ================================================================
+// SVG ICONOS (representaciones del formato físico)
+// ================================================================
+const ICONOS = {
+  tarjetas: `
+    <svg width="88" height="56" viewBox="0 0 88 56" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="8" width="84" height="40" rx="5" fill="#fff" stroke="#e8e8e8" stroke-width="1.5"/>
+      <rect x="2" y="8" width="84" height="40" rx="5" fill="none" stroke="#E91E63" stroke-width="2"/>
+      <circle cx="22" cy="28" r="9" fill="#fce4ec"/>
+      <circle cx="22" cy="28" r="5" fill="#E91E63" opacity=".4"/>
+      <rect x="38" y="22" width="34" height="3" rx="1.5" fill="#E91E63" opacity=".7"/>
+      <rect x="38" y="29" width="24" height="2.5" rx="1.25" fill="#ddd"/>
+      <rect x="38" y="35" width="18" height="2" rx="1" fill="#eee"/>
+    </svg>`,
+
+  flyerA6: `
+    <svg width="46" height="65" viewBox="0 0 46 65" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="2" width="42" height="61" rx="4" fill="#fff" stroke="#e8e8e8" stroke-width="1.5"/>
+      <rect x="2" y="2" width="42" height="61" rx="4" fill="none" stroke="#E91E63" stroke-width="2"/>
+      <rect x="8" y="8"  width="30" height="18" rx="2" fill="#fce4ec"/>
+      <rect x="8" y="30" width="30" height="2.5" rx="1.25" fill="#ddd"/>
+      <rect x="8" y="36" width="22" height="2" rx="1" fill="#eee"/>
+      <rect x="8" y="41" width="26" height="2" rx="1" fill="#eee"/>
+      <rect x="8" y="46" width="18" height="2" rx="1" fill="#eee"/>
+      <rect x="8" y="54" width="30" height="5" rx="2" fill="#E91E63" opacity=".15"/>
+    </svg>`,
+
+  flyerDL: `
+    <svg width="38" height="76" viewBox="0 0 38 76" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="2" width="34" height="72" rx="4" fill="#fff" stroke="#e8e8e8" stroke-width="1.5"/>
+      <rect x="2" y="2" width="34" height="72" rx="4" fill="none" stroke="#E91E63" stroke-width="2"/>
+      <rect x="7" y="8"  width="24" height="14" rx="2" fill="#fce4ec"/>
+      <rect x="7" y="27" width="24" height="2" rx="1" fill="#ddd"/>
+      <rect x="7" y="32" width="18" height="2" rx="1" fill="#eee"/>
+      <rect x="7" y="37" width="20" height="2" rx="1" fill="#eee"/>
+      <rect x="7" y="42" width="14" height="2" rx="1" fill="#eee"/>
+      <rect x="7" y="47" width="22" height="2" rx="1" fill="#eee"/>
+      <rect x="7" y="62" width="24" height="7" rx="2" fill="#E91E63" opacity=".15"/>
+    </svg>`,
+
+  flyerA5: `
+    <svg width="52" height="74" viewBox="0 0 52 74" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="2" width="48" height="70" rx="4" fill="#fff" stroke="#e8e8e8" stroke-width="1.5"/>
+      <rect x="2" y="2" width="48" height="70" rx="4" fill="none" stroke="#E91E63" stroke-width="2"/>
+      <rect x="8" y="8"  width="36" height="20" rx="2" fill="#fce4ec"/>
+      <rect x="8" y="33" width="36" height="2.5" rx="1.25" fill="#ddd"/>
+      <rect x="8" y="39" width="28" height="2" rx="1" fill="#eee"/>
+      <rect x="8" y="44" width="32" height="2" rx="1" fill="#eee"/>
+      <rect x="8" y="49" width="24" height="2" rx="1" fill="#eee"/>
+      <rect x="8" y="60" width="36" height="7" rx="2" fill="#E91E63" opacity=".15"/>
+    </svg>`,
+
+  tripticoA4: `
+    <svg width="90" height="62" viewBox="0 0 90 62" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2"  y="2" width="25" height="58" rx="3" fill="#fce4ec" stroke="#E91E63" stroke-width="2"/>
+      <rect x="32" y="2" width="25" height="58" rx="3" fill="#fff"    stroke="#E91E63" stroke-width="2"/>
+      <rect x="62" y="2" width="25" height="58" rx="3" fill="#fff"    stroke="#e8e8e8" stroke-width="1.5"/>
+      <rect x="6"  y="8"  width="17" height="10" rx="1.5" fill="#E91E63" opacity=".3"/>
+      <rect x="6"  y="22" width="17" height="2"  rx="1" fill="#E91E63" opacity=".4"/>
+      <rect x="6"  y="27" width="12" height="2"  rx="1" fill="#E91E63" opacity=".3"/>
+      <rect x="6"  y="32" width="15" height="2"  rx="1" fill="#E91E63" opacity=".25"/>
+      <rect x="36" y="8"  width="17" height="10" rx="1.5" fill="#ddd"/>
+      <rect x="36" y="22" width="17" height="2"  rx="1" fill="#eee"/>
+      <rect x="36" y="27" width="11" height="2"  rx="1" fill="#eee"/>
+      <rect x="66" y="8"  width="17" height="10" rx="1.5" fill="#f3f4f6"/>
+      <rect x="66" y="22" width="17" height="2"  rx="1" fill="#f5f5f5"/>
+    </svg>`
+};
+
+// ================================================================
+// STATE
+// ================================================================
+const state = { step: 1, producto: null, caras: null, cantidad: null };
+
+// ================================================================
+// HELPERS
+// ================================================================
+function fmt(n) {
+  return n.toFixed(2).replace('.', ',') + ' €';
+}
+
+function numFmt(n) {
+  return parseInt(n).toLocaleString('es-ES');
+}
+
+function getPrecioBase() {
+  const c = PRECIOS[state.producto]?.cantidades[state.cantidad];
+  return c?.[state.caras] ?? 0;
+}
+
+function getCarasLabel() {
+  return state.caras === 'unaCara' ? '1 cara' : '2 caras';
+}
+
+function buildTextoPresupuesto() {
+  const p = PRECIOS[state.producto];
+  const base = getPrecioBase();
+  const valido = base > 0;
+  const total  = valido ? base * (1 + IGIC_RATE) : null;
+  return (
+    `Producto: ${p.nombre}\n` +
+    `Tamaño: ${p.tamanyo}\n` +
+    `Impresión: ${getCarasLabel()}\n` +
+    `Cantidad: ${numFmt(state.cantidad)} unidades\n` +
+    `Precio: ${valido ? fmt(base) + ' + IGIC' : 'Pendiente de confirmar'}\n` +
+    `Total con IGIC (7%): ${valido ? fmt(total) : 'Pendiente de confirmar'}`
+  );
+}
+
+// ================================================================
+// RENDER: PROGRESS
+// ================================================================
+const STEP_NAMES = ['Producto', 'Impresión', 'Cantidad', 'Resumen'];
+
+function renderProgress() {
+  let steps = '', labels = '';
+  STEP_NAMES.forEach((name, i) => {
+    const n = i + 1;
+    const isDone   = n < state.step;
+    const isActive = n === state.step;
+    const cls = isDone ? 'done' : isActive ? 'active' : '';
+    const inner = isDone
+      ? `<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><polyline points="12 3 5.5 11 2 8"/></svg>`
+      : n;
+    steps += `<div class="picto-price-step-wrap">
+      <div class="picto-price-step-dot ${cls}" aria-label="Paso ${n}: ${name}">${inner}</div>
+      ${i < STEP_NAMES.length - 1 ? `<div class="picto-price-step-line ${isDone ? 'done' : ''}"></div>` : ''}
+    </div>`;
+    labels += `<span class="picto-price-step-label ${cls}">${name}</span>`;
+  });
+  document.getElementById('picto-steps').innerHTML = steps;
+  document.getElementById('picto-step-labels').innerHTML = labels;
+}
+
+// ================================================================
+// RENDER: NAV BUTTONS
+// ================================================================
+function navHTML() {
+  return `
+    <div class="picto-price-nav">
+      <button class="picto-price-nav-btn" onclick="goBack()" aria-label="Volver al paso anterior">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="10 4 6 8 10 12"/></svg>
+        Volver
+      </button>
+      <button class="picto-price-nav-btn home" onclick="goHome()" aria-label="Volver al inicio">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7L8 2l6 5"/><path d="M4 7v7h8V7"/></svg>
+        Inicio
+      </button>
+    </div>`;
+}
+
+// ================================================================
+// RENDER: CONTEXT BADGES
+// ================================================================
+function contextHTML() {
+  if (!state.producto) return '';
+  const p = PRECIOS[state.producto];
+  let b = `<span class="picto-price-badge">
+    <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="10 3 5 9 2 7"/></svg>
+    ${p.nombre}
+  </span>`;
+  if (state.caras) b += `<span class="picto-price-badge">${getCarasLabel()}</span>`;
+  return `<div class="picto-price-context">${b}</div>`;
+}
+
+// ================================================================
+// RENDER: STEP 1 — Producto
+// ================================================================
+function renderStep1() {
+  const cards = Object.entries(PRECIOS).map(([key, p]) => `
+    <div class="picto-price-card ${state.producto === key ? 'selected' : ''}"
+         onclick="selectProducto('${key}')"
+         role="button" tabindex="0"
+         aria-label="Seleccionar ${p.nombre}"
+         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectProducto('${key}');}">
+      <div class="picto-price-card-check">
+        <svg viewBox="0 0 14 14"><polyline points="12 3 5.5 11 2 8"/></svg>
+      </div>
+      <div class="picto-price-card-icon">${ICONOS[key]}</div>
+      <div class="picto-price-card-name">${p.nombre}</div>
+      <div class="picto-price-card-size">${p.tamanyo}</div>
+    </div>`).join('');
+
+  return `
+    <h1 class="picto-price-title">¿Qué quieres imprimir?</h1>
+    <p class="picto-price-subtitle">Selecciona el tipo de producto</p>
+    <div class="picto-price-grid">${cards}</div>`;
+}
+
+// ================================================================
+// RENDER: STEP 2 — Caras
+// ================================================================
+function renderStep2() {
+  return `
+    ${navHTML()}
+    <h1 class="picto-price-title">¿Cómo lo quieres imprimir?</h1>
+    <p class="picto-price-subtitle">Elige el tipo de impresión</p>
+    ${contextHTML()}
+    <div class="picto-price-sides">
+      <button class="picto-price-side-btn ${state.caras === 'unaCara' ? 'selected' : ''}"
+              onclick="selectCaras('unaCara')"
+              aria-label="Impresión a 1 cara">
+        <div class="picto-price-side-icon-box">
+          <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+            <rect x="4" y="4" width="22" height="22" rx="3" fill="#E91E63" opacity=".12" stroke="#E91E63" stroke-width="1.5"/>
+            <rect x="8" y="9"  width="14" height="2" rx="1" fill="#E91E63" opacity=".8"/>
+            <rect x="8" y="14" width="10" height="2" rx="1" fill="#E91E63" opacity=".5"/>
+            <rect x="8" y="19" width="12" height="2" rx="1" fill="#E91E63" opacity=".35"/>
+          </svg>
+        </div>
+        <div class="picto-price-side-content">
+          <div class="picto-price-side-title">1 cara</div>
+          <div class="picto-price-side-desc">Impresión solo en el anverso</div>
+        </div>
+        <div class="picto-price-side-radio"></div>
+      </button>
+
+      <button class="picto-price-side-btn ${state.caras === 'dosCaras' ? 'selected' : ''}"
+              onclick="selectCaras('dosCaras')"
+              aria-label="Impresión a 2 caras">
+        <div class="picto-price-side-icon-box">
+          <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+            <rect x="2"  y="7" width="18" height="18" rx="3" fill="#E91E63" opacity=".1" stroke="#E91E63" stroke-width="1.5"/>
+            <rect x="10" y="5" width="18" height="18" rx="3" fill="#E91E63" opacity=".2" stroke="#E91E63" stroke-width="1.5"/>
+            <rect x="13" y="10" width="10" height="2" rx="1" fill="#E91E63" opacity=".8"/>
+            <rect x="13" y="15" width="7"  height="2" rx="1" fill="#E91E63" opacity=".5"/>
+          </svg>
+        </div>
+        <div class="picto-price-side-content">
+          <div class="picto-price-side-title">2 caras</div>
+          <div class="picto-price-side-desc">Impresión en anverso y reverso</div>
+        </div>
+        <div class="picto-price-side-radio"></div>
+      </button>
+    </div>`;
+}
+
+// ================================================================
+// RENDER: STEP 3 — Cantidad
+// ================================================================
+function renderStep3() {
+  const p = PRECIOS[state.producto];
+  const btns = Object.keys(p.cantidades).map(qty => `
+    <button class="picto-price-qty-btn ${state.cantidad == qty ? 'selected' : ''}"
+            onclick="selectCantidad(${qty})"
+            aria-label="${qty} unidades">
+      <span class="picto-price-qty-num">${numFmt(qty)}</span>
+      <span class="picto-price-qty-label">unidades</span>
+    </button>`).join('');
+
+  return `
+    ${navHTML()}
+    <h1 class="picto-price-title">Elige la cantidad</h1>
+    <p class="picto-price-subtitle">¿Cuántas unidades necesitas?</p>
+    ${contextHTML()}
+    <div class="picto-price-quantities">${btns}</div>`;
+}
+
+// ================================================================
+// RENDER: STEP 4 — Resumen
+// ================================================================
+function renderStep4() {
+  const p     = PRECIOS[state.producto];
+  const base  = getPrecioBase();
+  const valido = base > 0;
+  const total  = valido ? base * (1 + IGIC_RATE) : 0;
+  const igicAmt = valido ? total - base : 0;
+
+  const precioBlock = valido ? `
+    <div class="picto-price-price-row">
+      <div class="picto-price-price-left">
+        <div class="picto-price-price-label">Total con IGIC (7%)</div>
+        <div class="picto-price-price-big">${fmt(total)}</div>
+        <div class="picto-price-price-breakdown">
+          Base: ${fmt(base)} &nbsp;+&nbsp; IGIC: ${fmt(igicAmt)}
+        </div>
+      </div>
+      <div class="picto-price-igic-badge">IGIC 7%</div>
+    </div>` : `
+    <div>
+      <div class="picto-price-price-label">Precio</div>
+      <div class="picto-price-price-pending">Pendiente de confirmar</div>
+      <div class="picto-price-price-pending-sub">Contáctanos y te informamos</div>
+    </div>`;
+
+  return `
+    ${navHTML()}
+    <h1 class="picto-price-title">Tu presupuesto</h1>
+    <p class="picto-price-subtitle">Revisa el resumen y envíanoslo cuando quieras</p>
+
+    <div class="picto-price-summary">
+      <div class="picto-price-summary-header">
+        <div class="picto-price-summary-header-label">Resumen del pedido</div>
+        <div class="picto-price-summary-header-title">${p.nombre}</div>
+      </div>
+      <div class="picto-price-summary-body">
+        <div class="picto-price-summary-row">
+          <span class="picto-price-summary-lbl">Producto</span>
+          <span class="picto-price-summary-val">${p.nombre}</span>
+        </div>
+        <div class="picto-price-summary-row">
+          <span class="picto-price-summary-lbl">Tamaño</span>
+          <span class="picto-price-summary-val">${p.tamanyo}</span>
+        </div>
+        <div class="picto-price-summary-row">
+          <span class="picto-price-summary-lbl">Impresión</span>
+          <span class="picto-price-summary-val">${getCarasLabel()}</span>
+        </div>
+        <div class="picto-price-summary-row">
+          <span class="picto-price-summary-lbl">Cantidad</span>
+          <span class="picto-price-summary-val">${numFmt(state.cantidad)} unidades</span>
+        </div>
+      </div>
+      <div class="picto-price-summary-footer">
+        ${precioBlock}
+      </div>
+    </div>
+
+    <div class="picto-price-actions">
+      <button class="picto-price-action-btn picto-price-btn-whatsapp"
+              onclick="enviarWhatsApp()"
+              aria-label="Enviar presupuesto por WhatsApp a Pictográfica">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+        </svg>
+        Enviar a Pictográfica por WhatsApp
+      </button>
+
+      <button class="picto-price-action-btn picto-price-btn-email"
+              onclick="enviarEmail()"
+              aria-label="Enviar presupuesto por correo electrónico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="4" width="20" height="16" rx="2.5"/>
+          <polyline points="2,4 12,13 22,4"/>
+        </svg>
+        Enviar por correo
+      </button>
+
+      <button class="picto-price-action-btn picto-price-btn-copy"
+              onclick="copiarPresupuesto()"
+              aria-label="Copiar presupuesto al portapapeles">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="9" y="9" width="13" height="13" rx="2"/>
+          <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+        </svg>
+        Copiar presupuesto
+      </button>
+
+      <button class="picto-price-action-btn picto-price-btn-restart"
+              onclick="goHome()"
+              aria-label="Volver al inicio y empezar de nuevo">
+        Volver a empezar
+      </button>
+    </div>`;
+}
+
+// ================================================================
+// ACCIONES
+// ================================================================
+function selectProducto(key) {
+  state.producto = key;
+  state.caras    = null;
+  state.cantidad = null;
+  state.step     = 2;
+  render();
+}
+
+function selectCaras(caras) {
+  state.caras    = caras;
+  state.cantidad = null;
+  state.step     = 3;
+  render();
+}
+
+function selectCantidad(qty) {
+  state.cantidad = qty;
+  state.step     = 4;
+  render();
+}
+
+function goBack() {
+  if (state.step <= 1) return;
+  state.step--;
+  if (state.step === 3) state.cantidad = null;
+  if (state.step === 2) { state.cantidad = null; state.caras = null; }
+  if (state.step === 1) { state.cantidad = null; state.caras = null; state.producto = null; }
+  render();
+}
+
+function goHome() {
+  state.step = 1; state.producto = null; state.caras = null; state.cantidad = null;
+  render();
+}
+
+function enviarWhatsApp() {
+  const p     = PRECIOS[state.producto];
+  const base  = getPrecioBase();
+  const valido = base > 0;
+  const total  = valido ? base * (1 + IGIC_RATE) : null;
+  const msg =
+    `Hola Pictográfica, quiero solicitar presupuesto para:\n\n` +
+    `Producto: ${p.nombre}\n` +
+    `Impresión: ${getCarasLabel()}\n` +
+    `Cantidad: ${numFmt(state.cantidad)} unidades\n\n` +
+    (valido
+      ? `Precio mostrado: ${fmt(base)} + IGIC\nTotal con IGIC: ${fmt(total)}\n\n`
+      : `Precio: pendiente de confirmar\n\n`) +
+    `Gracias.`;
+  window.open('https://wa.me/' + WHATSAPP_NUM + '?text=' + encodeURIComponent(msg), '_blank');
+}
+
+function enviarEmail() {
+  const p     = PRECIOS[state.producto];
+  const base  = getPrecioBase();
+  const valido = base > 0;
+  const total  = valido ? base * (1 + IGIC_RATE) : null;
+  const asunto = `Solicitud de presupuesto - ${p.nombre}`;
+  const cuerpo =
+    `Hola Pictográfica,\n\nQuiero solicitar presupuesto para:\n\n` +
+    `Producto: ${p.nombre}\n` +
+    `Impresión: ${getCarasLabel()}\n` +
+    `Cantidad: ${numFmt(state.cantidad)} unidades\n\n` +
+    (valido
+      ? `Precio mostrado: ${fmt(base)} + IGIC\nTotal con IGIC: ${fmt(total)}\n\n`
+      : `Precio: pendiente de confirmar\n\n`) +
+    `Gracias.`;
+  window.location.href =
+    `mailto:${EMAIL_DEST}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+}
+
+function copiarPresupuesto() {
+  const texto = buildTextoPresupuesto();
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(texto).then(showToast).catch(fallbackCopy);
+  } else {
+    fallbackCopy();
+  }
+  function fallbackCopy() {
+    const ta = document.createElement('textarea');
+    ta.value = texto;
+    ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(); } catch(e) {}
+    document.body.removeChild(ta);
+  }
+}
+
+function showToast() {
+  const t = document.getElementById('picto-toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ================================================================
+// MAIN RENDER
+// ================================================================
+function render() {
+  renderProgress();
+  const el = document.getElementById('picto-step-content');
+  el.classList.remove('picto-price-step-content');
+  void el.offsetWidth; // reflow para re-trigger animación
+  let html = '';
+  if (state.step === 1) html = renderStep1();
+  else if (state.step === 2) html = renderStep2();
+  else if (state.step === 3) html = renderStep3();
+  else if (state.step === 4) html = renderStep4();
+  el.innerHTML = html;
+  el.classList.add('picto-price-step-content');
+  document.getElementById('picto-price-root').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+render();
+</script>
+</body>
+</html>
